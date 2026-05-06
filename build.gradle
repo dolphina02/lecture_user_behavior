@@ -20,6 +20,9 @@ dependencies {
     // Spark-Kafka 연결을 위한 의존성
     implementation 'org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.1'
 
+    // Kafka Java Producer (Spark 잡과 별도 프로세스에서 토픽으로 적재할 때)
+    implementation 'org.apache.kafka:kafka-clients:3.4.1'
+
     // Jackson 라이브러리 (JSON 파싱용)
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.0'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.15.0'
@@ -40,4 +43,22 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('runProducer', JavaExec) {
+    group = 'application'
+    description = 'Send sample WebLog records to Kafka (UbLogProducerJob)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.job.UbLogProducerJob'
+}
+
+tasks.register('runPreprocessing', JavaExec) {
+    group = 'application'
+    description = 'Run Spark preprocessing job (UbLogPreprocessingJob)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.job.UbLogPreprocessingJob'
 }

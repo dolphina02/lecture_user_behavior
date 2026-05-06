@@ -19,6 +19,18 @@ public class SessionManager {
                 .appName("user behavior analysis with WebLog")
                 .master("local[*]")  // 로컬 모드로 실행
                 .config("spark.sql.debug.maxToStringFields", "1000")
+                /*
+                 * 프로덕션/확장 시 예시 (필요한 항목만 선택, 보통 일부는 spark-submit / 클러스터 기본값으로 둠):
+                 *
+                 * .master("yarn")  // 또는 환경 변수 SPARK_MASTER / spark-submit --master yarn
+                 * .config("spark.sql.shuffle.partitions", "400")
+                 * .config("spark.default.parallelism", "400")
+                 * .config("spark.dynamicAllocation.enabled", "true")
+                 * .config("spark.dynamicAllocation.minExecutors", "2")
+                 * .config("spark.dynamicAllocation.maxExecutors", "32")
+                 * .config("spark.executor.memory", "8g")
+                 * .config("spark.driver.memory", "4g")
+                 */
                 .getOrCreate();
     }
 
